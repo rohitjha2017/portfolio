@@ -64,7 +64,7 @@ export default function ProjectDetails() {
         {/* Hero image placeholder */}
         <div className="card mt-12 flex aspect-[16/7] items-center justify-center">
           <span className="font-mono text-xs uppercase tracking-widest text-ink-faint">
-            Project hero image — src/assets
+            to be updated soon
           </span>
         </div>
 
@@ -76,7 +76,7 @@ export default function ProjectDetails() {
           <DetailBlock title="Architecture">
             <div className="card flex aspect-[16/8] items-center justify-center">
               <span className="font-mono text-xs uppercase tracking-widest text-ink-faint">
-                Architecture diagram — src/assets
+                to be update soon
               </span>
             </div>
           </DetailBlock>
