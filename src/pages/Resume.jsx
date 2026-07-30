@@ -21,6 +21,7 @@ export default function Resume() {
 
         <div className="card overflow-hidden p-2">
           <object
+          // add resume file path here
             data={RESUME_FILE_PATH}
             type="application/pdf"
             width="100%"
@@ -29,9 +30,8 @@ export default function Resume() {
           >
             <div className="flex h-[500px] flex-col items-center justify-center gap-4 p-8 text-center">
               <p className="text-ink-muted">
-                Your browser can&apos;t preview PDFs inline. Drop your resume at{' '}
-                <code className="chip">public/resume.pdf</code> and it will appear here — or use
-                the download button above.
+                Your browser can&apos;t preview PDFs inline.
+                <code className="chip">public/resume.pdf</code>
               </p>
             </div>
           </object>
