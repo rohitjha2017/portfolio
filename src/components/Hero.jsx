@@ -159,12 +159,73 @@ export default function Hero() {
             <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/30 via-accent/10 to-transparent blur-2xl" />
             <div className="card relative flex h-full w-full items-center justify-center overflow-hidden rounded-3xl">
               <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-midnight-800 to-midnight-900">
-                <span className="font-display text-6xl text-ink-faint">
+                {/* <span className="font-display text-6xl text-ink-faint">
                   {PROFILE.initials}
-                </span>
+                </span> */}<div className="relative flex h-full w-full items-center justify-center bg-gradient-to-b from-midnight-800 to-midnight-900 overflow-hidden">
+
+  {/* Background Glow */}
+  <div className="absolute w-56 h-56 rounded-full bg-blue-500/20 blur-3xl"></div>
+
+  {/* Floating Code Card */}
+  <motion.div
+    animate={{ y: [-6, 6, -6] }}
+    transition={{
+      duration: 4,
+      repeat: Infinity,
+      ease: "easeInOut",
+    }}
+    className="relative w-[78%] rounded-xl border border-white/10 bg-black/40 backdrop-blur-md p-4 shadow-xl"
+  >
+    {/* VS Code dots */}
+    <div className="mb-3 flex gap-2">
+      <div className="h-2.5 w-2.5 rounded-full bg-red-500"></div>
+      <div className="h-2.5 w-2.5 rounded-full bg-yellow-500"></div>
+      <div className="h-2.5 w-2.5 rounded-full bg-green-500"></div>
+    </div>
+
+    <pre className="font-mono text-[11px] leading-5 text-blue-300 overflow-hidden">
+{`const developer = {
+ AI: true,
+ ML: true,
+ CV: true,
+ IoT: true
+}`}
+    </pre>
+
+    <div className="mt-3 flex justify-center gap-3 text-lg">
+      <motion.span
+        animate={{ y: [-2, 2, -2] }}
+        transition={{ repeat: Infinity, duration: 2 }}
+      >
+        🤖
+      </motion.span>
+
+      <motion.span
+        animate={{ y: [2, -2, 2] }}
+        transition={{ repeat: Infinity, duration: 2.2 }}
+      >
+        💻
+      </motion.span>
+
+      <motion.span
+        animate={{ y: [-2, 2, -2] }}
+        transition={{ repeat: Infinity, duration: 2.4 }}
+      >
+        🧠
+      </motion.span>
+
+      <motion.span
+        animate={{ y: [2, -2, 2] }}
+        transition={{ repeat: Infinity, duration: 2.6 }}
+      >
+        📡
+      </motion.span>
+    </div>
+  </motion.div>
+</div>
               </div>
               <span className="absolute bottom-4 rounded-full bg-midnight-950/80 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-ink-faint">
-                Add your photo — src/assets
+                {/* Add your photo — src/assets */}
               </span>
             </div>
           </motion.div>

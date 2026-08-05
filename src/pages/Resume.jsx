@@ -30,8 +30,9 @@ export default function Resume() {
           >
             <div className="flex h-[500px] flex-col items-center justify-center gap-4 p-8 text-center">
               <p className="text-ink-muted">
-                Your browser can&apos;t preview PDFs inline.
-                <code className="chip">public/resume.pdf</code>
+                {/* Your browser can&apos;t preview PDFs inline. Drop your resume at{' '}
+                <code className="chip"></code> and it will appear here — or use
+                the download button above. */}
               </p>
             </div>
           </object>

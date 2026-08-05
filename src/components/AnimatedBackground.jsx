@@ -1,64 +1,207 @@
-/**
- * AnimatedBackground — the site's signature visual motif.
- *
- * Rendered once, fixed behind all content. A faint circuit-board / node-graph
- * pattern nods to the embedded-systems side of Rohit's work, drifting almost
- * imperceptibly rather than looping obviously — this is meant to be felt,
- * not noticed. Pure SVG + CSS, no canvas or JS animation loop, so it never
- * competes with real content for attention or performance budget.
- */
-export default function AnimatedBackground() {
-  const nodes = [
-    { x: 80, y: 120 }, { x: 260, y: 60 }, { x: 420, y: 180 }, { x: 620, y: 90 },
-    { x: 180, y: 320 }, { x: 480, y: 340 }, { x: 760, y: 260 }, { x: 900, y: 140 },
-    { x: 340, y: 470 }, { x: 700, y: 460 }, { x: 60, y: 500 }, { x: 980, y: 400 },
-  ];
+import { useEffect, useRef } from "react";
 
-  const edges = [
-    [0, 1], [1, 2], [2, 3], [1, 4], [4, 5], [5, 6], [6, 7], [3, 7],
-    [4, 8], [5, 9], [8, 9], [8, 10], [9, 11], [6, 3],
-  ];
+/**
+ * AnimatedBackground
+ * A quiet neuron/circuit-trace network that drifts behind the hero.
+ * Nodes sit on a loosely-jittered grid (reads as "engineered", not random),
+ * thin traces connect nearby nodes, and every so often a bright pulse
+ * travels along one trace — a signal firing across the board.
+ *
+ * Usage:
+ *   <div className="relative">
+ *     <AnimatedBackground />
+ *     <div className="relative z-10"> ...your existing hero content... </div>
+ *   </div>
+ *
+ * The canvas is `position: fixed`, sits behind everything (z-index -1),
+ * and is fully transparent so your existing dark navy page background
+ * shows through underneath it.
+ */
+export default function AnimatedBackground({
+  nodeColor = "96, 165, 250", // blue-400, as "r, g, b"
+  lineColor = "59, 130, 246", // blue-500
+  pulseColor = "165, 214, 255", // brighter signal color
+  density = 46, // approx number of nodes on a 1920x1080 canvas
+}) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let width, height, dpr;
+    let nodes = [];
+    let edges = [];
+    let pulses = [];
+    let rafId;
+    let lastPulseAt = 0;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildNetwork();
+    }
+
+    function buildNetwork() {
+      const area = width * height;
+      const targetCount = Math.max(
+        18,
+        Math.round((density * area) / (1920 * 1080))
+      );
+      const cols = Math.ceil(Math.sqrt((targetCount * width) / height));
+      const rows = Math.ceil(targetCount / cols);
+      const cellW = width / cols;
+      const cellH = height / rows;
+
+      nodes = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const jitterX = (Math.random() - 0.5) * cellW * 0.6;
+          const jitterY = (Math.random() - 0.5) * cellH * 0.6;
+          nodes.push({
+            x: c * cellW + cellW / 2 + jitterX,
+            y: r * cellH + cellH / 2 + jitterY,
+            baseX: c * cellW + cellW / 2 + jitterX,
+            baseY: r * cellH + cellH / 2 + jitterY,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.15 + Math.random() * 0.25,
+            radius: 1.1 + Math.random() * 1.4,
+          });
+        }
+      }
+
+      // connect each node to its 2-3 nearest neighbors
+      edges = [];
+      const maxDist = Math.max(cellW, cellH) * 1.6;
+      for (let i = 0; i < nodes.length; i++) {
+        const distances = [];
+        for (let j = 0; j < nodes.length; j++) {
+          if (i === j) continue;
+          const dx = nodes[i].baseX - nodes[j].baseX;
+          const dy = nodes[i].baseY - nodes[j].baseY;
+          const d = Math.hypot(dx, dy);
+          if (d < maxDist) distances.push([j, d]);
+        }
+        distances.sort((a, b) => a[1] - b[1]);
+        distances.slice(0, 3).forEach(([j, d]) => {
+          const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+          if (!edges.some((e) => e.key === key)) {
+            edges.push({ key, a: i, b: j, dist: d });
+          }
+        });
+      }
+    }
+
+    function spawnPulse(now) {
+      if (!edges.length) return;
+      const edge = edges[Math.floor(Math.random() * edges.length)];
+      const forward = Math.random() > 0.5;
+      pulses.push({
+        edge,
+        t: 0,
+        forward,
+        startedAt: now,
+        duration: 900 + Math.random() * 700,
+      });
+    }
+
+    function draw(now) {
+      ctx.clearRect(0, 0, width, height);
+
+      // drift nodes gently
+      for (const n of nodes) {
+        if (!prefersReducedMotion) {
+          n.x = n.baseX + Math.sin(now / 1800 + n.phase) * 6 * n.speed;
+          n.y = n.baseY + Math.cos(now / 2200 + n.phase) * 6 * n.speed;
+        }
+      }
+
+      // traces
+      ctx.lineWidth = 1;
+      for (const e of edges) {
+        const a = nodes[e.a];
+        const b = nodes[e.b];
+        const opacity = Math.max(0.03, 0.14 - e.dist / 4000);
+        ctx.strokeStyle = `rgba(${lineColor}, ${opacity})`;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+
+      // nodes
+      for (const n of nodes) {
+        const pulseGlow = 0.9 + Math.sin(now / 900 + n.phase) * 0.1;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.radius * pulseGlow, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${nodeColor}, 0.55)`;
+        ctx.fill();
+      }
+
+      // traveling signal pulses
+      if (!prefersReducedMotion) {
+        pulses = pulses.filter((p) => now - p.startedAt < p.duration);
+        for (const p of pulses) {
+          const t = (now - p.startedAt) / p.duration;
+          const a = nodes[p.forward ? p.edge.a : p.edge.b];
+          const b = nodes[p.forward ? p.edge.b : p.edge.a];
+          const x = a.x + (b.x - a.x) * t;
+          const y = a.y + (b.y - a.y) * t;
+          const fade = Math.sin(Math.PI * t); // fade in and out along the trip
+
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, 8);
+          grad.addColorStop(0, `rgba(${pulseColor}, ${0.9 * fade})`);
+          grad.addColorStop(1, `rgba(${pulseColor}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, 8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${pulseColor}, ${fade})`;
+          ctx.fill();
+        }
+
+        if (now - lastPulseAt > 450) {
+          if (Math.random() > 0.4) spawnPulse(now);
+          lastPulseAt = now;
+        }
+      }
+
+      rafId = requestAnimationFrame(draw);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+    rafId = requestAnimationFrame(draw);
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(rafId);
+    };
+  }, [nodeColor, lineColor, pulseColor, density]);
 
   return (
-    <div
+    <canvas
+      ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-midnight-950"
-    >
-      <div className="absolute inset-0 bg-glow-primary" />
-      <div className="absolute inset-0 bg-glow-accent" />
-
-      <svg
-        className="absolute left-1/2 top-0 h-[900px] w-[1400px] -translate-x-1/2 opacity-[0.16] animate-float"
-        viewBox="0 0 1000 600"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        {edges.map(([a, b], i) => (
-          <line
-            key={i}
-            x1={nodes[a].x}
-            y1={nodes[a].y}
-            x2={nodes[b].x}
-            y2={nodes[b].y}
-            stroke="#38BDF8"
-            strokeWidth="1"
-          />
-        ))}
-        {nodes.map((n, i) => (
-          <circle
-            key={i}
-            cx={n.x}
-            cy={n.y}
-            r={i % 3 === 0 ? 4 : 2.5}
-            fill={i % 3 === 0 ? '#38BDF8' : '#2563EB'}
-            className="animate-pulse-slow"
-            style={{ animationDelay: `${(i % 5) * 0.6}s` }}
-          />
-        ))}
-      </svg>
-
-      {/* Grid fade so the pattern never fights with foreground content */}
-      <div className="absolute inset-0 bg-grid-fade" />
-    </div>
+      style={{
+        position: "fixed",
+        inset: 0,
+        width: "100vw",
+        height: "100vh",
+        zIndex: 0,
+        pointerEvents: "none",
+        background: "transparent",
+      }}
+    />
   );
 }
