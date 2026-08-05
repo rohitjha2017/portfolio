@@ -1,0 +1,1 @@
+import{j as t,m as a}from"./index-66ClHQHK.js";import{C as i}from"./Contact-CSwdGnO5.js";import"./SectionTitle-DEbXhDLH.js";function m(){return t.jsx(a.main,{initial:{opacity:0},animate:{opacity:1},transition:{duration:.4},className:"pt-24",children:t.jsx(i,{})})}export{m as default};
