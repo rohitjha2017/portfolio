@@ -12,7 +12,7 @@ export const PROFILE = {
     'IoT & Computer Vision Enthusiast',
   ],
   location: 'Kolkata, India',
-  email: 'rachitjha2017@gmail.com',
+  email: 'rohitjhaa2023@gmail.com',
   tagline:
     'I build intelligent systems that sense, decide, and act in the real world — where machine learning meets embedded hardware.',
 };
@@ -32,15 +32,14 @@ export const SOCIALS = [
   { label: 'GitHub', href: 'https://github.com/rohitjha2017', icon: FiGithub },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rohit-jha-b49398361/', icon: FiLinkedin },
   { label: 'LeetCode', href: 'https://leetcode.com/rohitjhaa', icon: SiLeetcode },
-  { label: 'Email', href: 'mailto:rachitjha2017@gmail.com', icon: FiMail },
+  { label: 'Email', href: 'mailto:rohitjhaa2023@gmail.com', icon: FiMail },
 ];
 
 // EmailJS credentials — replace with your own service, template & public key.
 // See https://www.emailjs.com/docs/
 export const EMAILJS_CONFIG = {
-  serviceId: 'YOUR_EMAILJS_SERVICE_ID',
-  templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
-  publicKey: 'YOUR_EMAILJS_PUBLIC_KEY',
+  serviceId: 'service_08xpz0f',
+  templateId: 'template_70xy1ze',
+  publicKey: 'mZVIuICvRuyZsiklf',
 };
-
-export const RESUME_FILE_PATH = '/resume.pdf';
+export const RESUME_FILE_PATH = `${import.meta.env.BASE_URL}resume_copy.pdf`;
