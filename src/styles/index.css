@@ -2,39 +2,142 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =========================================
+   THEME VARIABLES
+========================================= */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    --bg: 0 0 0;
+    --bg-glow: 56 189 248 / 0.05;
+
+    --ink: 248 250 252;
+    --ink-muted: 148 163 184;
+    --ink-faint: 100 116 139;
+
+    --primary: 37 99 235;
+    --primary-light: 59 130 246;
+    --accent: 56 189 248;
+
+    --nav-bg: rgb(0 0 0 / 0.8);
+    --nav-border: rgb(255 255 255 / 0.08);
+    --nav-active: rgb(255 255 255 / 0.08);
+
+    --glass-bg: rgb(255 255 255 / 0.03);
+    --glass-border: rgb(255 255 255 / 0.06);
+    --glass-border-hover: rgb(255 255 255 / 0.15);
+
+    --ghost-border: rgb(255 255 255 / 0.12);
+    --ghost-border-hover: rgb(255 255 255 / 0.3);
+    --ghost-bg-hover: rgb(255 255 255 / 0.04);
+
+    --input-bg: rgb(255 255 255 / 0.03);
+
+    --shadow-card: 0 10px 40px -12px rgb(0 0 0 / 0.5);
+    --shadow-glow: 0 0 28px -4px rgb(37 99 235 / 0.45);
+
+    --selection-bg: rgb(56 189 248 / 0.25);
+
+    --scroll-track: #000000;
+    --scroll-thumb: #1a2138;
+    --scroll-thumb-hover: #232c4a;
+  }
+
+  /* LIGHT THEME */
+
+  :root.light,
+  :root[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: 255 255 255;
+    --bg-glow: 37 99 235 / 0;
+
+    --ink: 15 23 42;
+    --ink-muted: 71 85 105;
+    --ink-faint: 100 116 139;
+
+    --primary: 37 99 235;
+    --primary-light: 29 78 216;
+    --accent: 37 99 235;
+
+    --nav-bg: rgb(255 255 255 / 0.92);
+    --nav-border: #e2e8f0;
+    --nav-active: #eff6ff;
+
+    --glass-bg: #ffffff;
+    --glass-border: #e2e8f0;
+    --glass-border-hover: #93c5fd;
+
+    --ghost-border: #cbd5e1;
+    --ghost-border-hover: #94a3b8;
+    --ghost-bg-hover: #f1f5f9;
+
+    --input-bg: #f8fafc;
+
+    --shadow-card: 0 8px 30px -10px rgb(15 23 42 / 0.1);
+    --shadow-glow: 0 8px 24px -6px rgb(37 99 235 / 0.25);
+
+    --selection-bg: rgb(37 99 235 / 0.15);
+
+    --scroll-track: #ffffff;
+    --scroll-thumb: #cbd5e1;
+    --scroll-thumb-hover: #94a3b8;
+  }
+}
+
+/* =========================================
+   BASE STYLING
+========================================= */
+
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 
-  ::selection {
-    background: rgba(56, 189, 248, 0.25);
-    color: #f8fafc;
+  body {
+    margin: 0;
+    min-height: 100vh;
+
+    color: rgb(var(--ink));
+
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
 
-  /* Visible keyboard focus everywhere — accessibility floor */
+  ::selection {
+    background: var(--selection-bg);
+    color: rgb(var(--ink));
+  }
+
   :focus-visible {
-    outline: 2px solid #38bdf8;
+    outline: 2px solid rgb(var(--accent));
     outline-offset: 3px;
     border-radius: 4px;
   }
 
   h1, h2, h3, h4 {
-    @apply font-display tracking-tight text-ink;
+    @apply font-display tracking-tight;
+    color: rgb(var(--ink));
   }
 
   ::-webkit-scrollbar {
     width: 10px;
   }
+
   ::-webkit-scrollbar-track {
-    background: #05070d;
+    background: var(--scroll-track);
   }
+
   ::-webkit-scrollbar-thumb {
-    background: #1a2138;
+    background: var(--scroll-thumb);
     border-radius: 999px;
   }
+
   ::-webkit-scrollbar-thumb:hover {
-    background: #232c4a;
+    background: var(--scroll-thumb-hover);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -47,46 +150,232 @@
   }
 }
 
+/* =========================================
+   PAGE BACKGROUND
+========================================= */
+
+:root {
+  background-color: rgb(var(--bg));
+}
+
+:root body {
+  background-color: rgb(var(--bg));
+  color: rgb(var(--ink));
+}
+
+#root {
+  min-height: 100vh;
+}
+
+:root.light body,
+:root[data-theme="light"] body {
+  background-color: #ffffff;
+}
+
+/* =========================================
+   COMPONENTS
+========================================= */
+
 @layer components {
   .section {
     @apply mx-auto w-full max-w-content px-6 py-24 sm:px-8 lg:px-10;
   }
 
-  .glass-panel {
-    @apply bg-white/[0.03] backdrop-blur-xl border border-white/[0.06];
+  /* Navbar */
+
+  .portfolio-navbar {
+    background-color: var(--nav-bg);
+    border-color: var(--nav-border);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    transition: all 0.3s ease;
   }
 
+  .nav-active {
+    background-color: var(--nav-active);
+    color: rgb(var(--ink));
+  }
+
+  .portfolio-navbar button {
+    border-color: var(--nav-border);
+  }
+
+  /* Glass Panels */
+
+  .glass-panel {
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* Cards */
+
   .card {
-    @apply glass-panel rounded-2xl shadow-card transition-all duration-300;
+    @apply glass-panel rounded-2xl transition-all duration-300;
+    box-shadow: var(--shadow-card);
   }
 
   .card:hover {
-    @apply border-white/[0.12] -translate-y-1;
+    border-color: var(--glass-border-hover);
+    transform: translateY(-4px);
   }
+
+  /* Buttons */
 
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold
-      transition-all duration-300 ease-out focus-visible:outline-2;
+      transition-all duration-300 ease-out;
   }
 
   .btn-primary {
-    @apply btn bg-primary text-white shadow-glow hover:bg-primary-light hover:shadow-glow;
+    @apply btn;
+
+    color: #ffffff;
+    background-color: rgb(var(--primary));
+    box-shadow: var(--shadow-glow);
+  }
+
+  .btn-primary:hover {
+    background-color: rgb(var(--primary-light));
   }
 
   .btn-ghost {
-    @apply btn border border-white/[0.12] text-ink hover:border-white/[0.3] hover:bg-white/[0.04];
+    @apply btn;
+
+    color: rgb(var(--ink));
+    border: 1px solid var(--ghost-border);
   }
+
+  .btn-ghost:hover {
+    border-color: var(--ghost-border-hover);
+    background-color: var(--ghost-bg-hover);
+  }
+
+  /* Skill Chips */
 
   .chip {
-    @apply rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-xs font-medium text-ink-muted;
+    @apply rounded-full px-3 py-1 text-xs font-medium;
+
+    border: 1px solid var(--glass-border);
+    background-color: var(--glass-bg);
+    color: rgb(var(--ink-muted));
   }
 
+  /* Section Heading */
+
   .eyebrow {
-    @apply font-mono text-xs uppercase tracking-[0.25em] text-accent;
+    @apply font-mono text-xs uppercase tracking-[0.25em];
+
+    color: rgb(var(--accent));
   }
 
   .link-underline {
-    @apply relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-accent
+    @apply relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0
       after:transition-all after:duration-300 hover:after:w-full;
   }
+
+  .link-underline::after {
+    background-color: rgb(var(--accent));
+  }
+}
+
+/* =========================================
+   THEMED COLOR UTILITIES
+========================================= */
+
+:root .text-ink {
+  color: rgb(var(--ink));
+}
+
+:root .text-ink-muted {
+  color: rgb(var(--ink-muted));
+}
+
+:root .text-ink-faint {
+  color: rgb(var(--ink-faint));
+}
+
+:root .text-primary {
+  color: rgb(var(--primary));
+}
+
+:root .text-accent {
+  color: rgb(var(--accent));
+}
+
+:root .bg-primary {
+  background-color: rgb(var(--primary));
+}
+
+:root .bg-accent {
+  background-color: rgb(var(--accent));
+}
+
+:root .border-accent {
+  border-color: rgb(var(--accent));
+}
+
+/* =========================================
+   CONTACT FORM
+========================================= */
+
+:root input,
+:root textarea {
+  background-color: var(--input-bg);
+  border-color: var(--glass-border);
+  color: rgb(var(--ink));
+}
+
+:root input::placeholder,
+:root textarea::placeholder {
+  color: rgb(var(--ink-faint));
+}
+
+:root input:focus,
+:root textarea:focus {
+  border-color: rgb(var(--accent));
+}
+
+/* =========================================
+   LIGHT MODE REFINEMENTS
+========================================= */
+
+:root.light .portfolio-navbar,
+:root[data-theme="light"] .portfolio-navbar {
+  box-shadow: 0 4px 20px rgb(15 23 42 / 0.05);
+}
+
+:root.light .portfolio-navbar a:hover,
+:root[data-theme="light"] .portfolio-navbar a:hover {
+  color: rgb(var(--primary));
+}
+
+:root.light .portfolio-navbar .nav-active,
+:root[data-theme="light"] .portfolio-navbar .nav-active {
+  color: rgb(var(--primary));
+}
+
+/* Reduce animated background intensity */
+
+:root.light #home canvas,
+:root[data-theme="light"] #home canvas {
+  opacity: 0.15;
+}
+
+/* Light mode skill chips */
+
+:root.light .chip,
+:root[data-theme="light"] .chip {
+  background-color: #f8fafc;
+}
+
+/* Light mode theme toggle */
+
+:root.light .portfolio-navbar button:hover,
+:root[data-theme="light"] .portfolio-navbar button:hover {
+  background-color: #eff6ff;
 }

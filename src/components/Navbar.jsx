@@ -33,7 +33,7 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div className="mx-auto max-w-content px-6 sm:px-8 lg:px-10">
-        <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/[0.06] bg-midnight-950/70 px-4 py-3 backdrop-blur-xl">
+        <div className="portfolio-navbar mt-4 flex items-center justify-between rounded-2xl border px-4 py-3 backdrop-blur-xl">
           <Link
             to="/"
             onClick={handleNavClick('/#home')}
@@ -59,7 +59,7 @@ export default function Navbar() {
                   className={cn(
                     'rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200',
                     isActive || location.pathname === link.href
-                      ? 'bg-white/[0.06] text-ink'
+                      ? 'nav-active text-ink'
                       : 'text-ink-muted hover:text-ink'
                   )}
                 >
@@ -83,27 +83,27 @@ export default function Navbar() {
         </div>
 
         <AnimatePresence>
-          {open && (
-            <motion.nav
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="mt-2 flex flex-col gap-1 rounded-2xl border border-white/[0.06] bg-midnight-950/95 p-3 backdrop-blur-xl lg:hidden"
-            >
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.label}
-                  to={link.href.startsWith('/#') ? '/' : link.href}
-                  onClick={handleNavClick(link.href)}
-                  className="rounded-xl px-4 py-3 text-sm font-medium text-ink-muted hover:bg-white/[0.05] hover:text-ink"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </motion.nav>
-          )}
-        </AnimatePresence>
+  {open && (
+    <motion.nav
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.2 }}
+      className="portfolio-navbar mt-2 flex flex-col gap-1 rounded-2xl border p-3 backdrop-blur-xl lg:hidden"
+    >
+      {NAV_LINKS.map((link) => (
+        <Link
+          key={link.label}
+          to={link.href.startsWith('/#') ? '/' : link.href}
+          onClick={handleNavClick(link.href)}
+          className="rounded-xl px-4 py-3 text-sm font-medium text-ink-muted hover:bg-white/[0.05] hover:text-ink"
+        >
+          {link.label}
+        </Link>
+      ))}
+    </motion.nav>
+  )}
+</AnimatePresence>
       </div>
     </header>
   );
